@@ -1,0 +1,103 @@
+name: Codzienna Pogoda ALK (Gemini Flash-Lite) & GitHub Pages
+
+on:
+  # Harmonogram: dokładnie 12:00 czasu warszawskiego (uwzględnia czas letni CEST i zimowy CET)
+  schedule:
+    - cron: '0 10 * * *' # 12:00 CEST (czas letni w Warszawie)
+    - cron: '0 11 * * *' # 12:00 CET (czas zimowy w Warszawie)
+
+  # Możliwość ręcznego uruchomienia w zakładce Actions -> Run workflow
+  workflow_dispatch:
+
+  # Automatyczny deploy na GitHub Pages przy pushu na główną gałąź
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  update-weather-and-deploy:
+    name: Pobierz pogodę przez Gemini Flash-Lite i opublikuj na GitHub Pages
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Sprawdź czy jest 12:00 w Warszawie (dla harmonogramu cron)
+        id: check_time
+        run: |
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            WARSAW_HOUR=$(TZ="Europe/Warsaw" date +%H)
+            echo "Aktualna godzina w Warszawie: $WARSAW_HOUR:00"
+            if [ "$WARSAW_HOUR" != "12" ]; then
+              echo "should_run=false" >> "$GITHUB_OUTPUT"
+              exit 0
+            fi
+          fi
+          echo "should_run=true" >> "$GITHUB_OUTPUT"
+
+      - name: Pobierz kod repozytorium
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/checkout@v4
+
+      - name: Skonfiguruj Node.js 22
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: 'npm'
+
+      - name: Zainstaluj zależności (@google/genai)
+        if: steps.check_time.outputs.should_run == 'true'
+        run: npm ci
+
+      - name: Pobierz pogodę nad ALK i zapytaj Gemini (gemini-3.1-flash-lite)
+        if: steps.check_time.outputs.should_run == 'true'
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/fetch-daily-weather.mjs
+
+      - name: Zapisz zaktualizowany plik data/weather.json w repozytorium
+        if: steps.check_time.outputs.should_run == 'true'
+        run: |
+          if ! git diff --quiet data/weather.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/weather.json
+            git commit -m "chore(weather): codzienna aktualizacja pogody ALK o 12:00 [skip ci]"
+            git push
+          else
+            echo "Brak zmian w data/weather.json."
+          fi
+
+      - name: Przygotuj statyczną paczkę gry dla GitHub Pages
+        if: steps.check_time.outputs.should_run == 'true'
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r css js data _site/
+          touch _site/.nojekyll
+
+      - name: Skonfiguruj GitHub Pages
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/configure-pages@v5
+
+      - name: Wyślij artefakt GitHub Pages
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: '_site'
+
+      - name: Opublikuj na GitHub Pages
+        id: deployment
+        if: steps.check_time.outputs.should_run == 'true'
+        uses: actions/deploy-pages@v4

@@ -173,11 +173,11 @@ async function startServer() {
 
       const response = await callGeminiWithRetry(() =>
         ai.models.generateContent({
-          model: "gemini-4-hydrogen",
+          model: "gemini-3.1-flash-lite",
           contents: contextInstruction,
           config: {
             systemInstruction,
-            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
+            thinkingConfig: { thinkingLevel: ThinkingLevel.MINIMAL },
             responseMimeType: "application/json",
             responseSchema: {
               type: Type.OBJECT,
@@ -290,6 +290,7 @@ async function startServer() {
     const distDir = path.resolve(__dirname, "dist");
     app.use("/css", express.static(path.resolve(__dirname, "css")));
     app.use("/js", express.static(path.resolve(__dirname, "js")));
+    app.use("/data", express.static(path.resolve(__dirname, "data")));
     app.use(express.static(distDir));
     app.get("*", (_req: Request, res: Response) => {
       res.sendFile(path.join(distDir, "index.html"));

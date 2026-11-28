@@ -464,6 +464,9 @@
       if (weatherState.liveWarsaw && typeof weatherState.liveWarsaw.temperature === 'number') {
         chip = `${chip} · ${Math.round(weatherState.liveWarsaw.temperature)}°C ALK`;
       }
+      if (decision.updatedAtWarsaw) {
+        chip = `${chip} · ${decision.updatedAtWarsaw}`;
+      }
       weatherEffectTagEl.textContent = chip;
     }
     if (weatherDescEl) {
@@ -488,6 +491,21 @@
     }
   }
 
+  async function loadDailyWeatherFile(options) {
+    try {
+      const resp = await fetch(`./data/weather.json?t=${Date.now()}`, { cache: 'no-store' });
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      if (data && WEATHER_CONFIG[data.weather]) {
+        applyWeatherDecision(data, options);
+        return data;
+      }
+      return null;
+    } catch {
+      return null;
+    }
+  }
+
   async function requestGeminiWeather(mode, userCue, options) {
     if (weatherState.isLoading) return;
     setWeatherLoading(true);
@@ -506,6 +524,19 @@
         })
       });
 
+      // Statyczny hosting (np. GitHub Pages) nie ma endpointu /api/* — pobierz dzienny plik z GitHub Actions
+      if (response.status === 404 || response.status === 405) {
+        const daily = await loadDailyWeatherFile(options);
+        if (!daily) {
+          showWeatherError('Nie znaleziono pliku data/weather.json ani backendu /api/weather/decide.');
+        } else if (mode === 'custom' || mode === 'dynamic') {
+          showWeatherError(
+            'Tryb GitHub Pages (statyczny): pogoda Gemini (gemini-3.1-flash-lite) aktualizuje się automatycznie codziennie o 12:00 przez GitHub Actions (data/weather.json).'
+          );
+        }
+        return;
+      }
+
       const payload = await response.json().catch(() => ({}));
       if (!response.ok) {
         const errMsg =
@@ -517,9 +548,12 @@
 
       applyWeatherDecision(payload, options);
     } catch (err) {
-      showWeatherError(
-        'Brak połączenia z serwerem Gemini (/api/weather/decide). Upewnij się, że serwer działa.'
-      );
+      const daily = await loadDailyWeatherFile(options);
+      if (!daily) {
+        showWeatherError(
+          'Brak połączenia z serwerem Gemini (/api/weather/decide) i brak pliku data/weather.json.'
+        );
+      }
       console.error('[Gemini Weather] Fetch error:', err);
     } finally {
       setWeatherLoading(false);
@@ -1887,7 +1921,8 @@
     requestAnimationFrame(gameLoop);
   }
 
-  // Inicjalizacja cząsteczek pogody i startowe zapytanie do Gemini (Live Warszawa / ALK)
+  // Inicjalizacja cząsteczek pogody: najpierw sprawdź dzienny plik GitHub Actions (data/weather.json),
+  // a jeśli jeszcze nie został wygenerowany przez Actions, zapytaj serwerowy endpoint Gemini
   initWeatherParticles();
   applyWeatherDecision(
     {
@@ -1899,7 +1934,11 @@
     },
     { silent: true }
   );
-  requestGeminiWeather('live', '', { silent: true });
+  loadDailyWeatherFile({ silent: true }).then((daily) => {
+    if (!daily || daily.source === 'awaiting-github-action') {
+      requestGeminiWeather('live', '', { silent: true });
+    }
+  });
 
   // Uruchomienie pętli gry
   requestAnimationFrame(gameLoop);

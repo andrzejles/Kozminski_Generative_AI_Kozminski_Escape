@@ -20,7 +20,7 @@
   <!-- Główny arkusz stylów gry -->
   <link rel="stylesheet" href="css/style.css" />
 </head>
-<body class="game-body">
+<body class="game-body" data-weather="cloudy">
   <div id="game-app" class="game-wrapper">
     <!-- Górny Pasek Stanu (HUD) -->
     <header id="game-hud" class="hud-container" aria-label="Pasek stanu gry">
@@ -85,6 +85,55 @@
         </button>
       </div>
     </header>
+
+    <!-- Pasek Dynamicznej Pogody / Aury Kampusu (Decyzja Gemini) -->
+    <section id="weather-panel" class="weather-bar" aria-label="Dynamiczna aura kampusu ALK sterowana przez Gemini">
+      <div class="weather-bar-main">
+        <div class="weather-info-zone">
+          <div id="weather-icon" class="weather-badge-icon" aria-hidden="true">☁️</div>
+          <div class="weather-meta">
+            <div class="weather-meta-top">
+              <span id="weather-mode-label" class="weather-mode-tag">ZACHMURZENIE</span>
+              <span id="weather-title" class="weather-title-text">Umiarkowana aura kampusu</span>
+              <span id="weather-effect-tag" class="weather-effect-chip">Standardowe warunki</span>
+            </div>
+            <p id="weather-description" class="weather-desc-text">
+              Standardowe warunki na kampusie ALK. Użyj Gemini, aby dynamicznie odmienić pogodę i mechanikę gry.
+            </p>
+          </div>
+        </div>
+
+        <form id="weather-gemini-form" class="weather-controls-zone" autocomplete="off">
+          <input
+            id="weather-cue-input"
+            class="weather-input"
+            type="text"
+            maxlength="200"
+            placeholder="Opisz aurę (np. ulewa, śnieżyca, noc)..."
+            aria-label="Opisz pogodę lub nastrój kampusu dla Gemini"
+          />
+          <button
+            id="btn-gemini-weather"
+            class="weather-action-btn"
+            type="submit"
+            title="Wyślij opis lub poproś Gemini o dynamiczną zmianę pogody (Klawisz G)"
+          >
+            <span class="weather-btn-spark" aria-hidden="true">✦</span>
+            <span id="btn-gemini-weather-label">Gemini</span>
+          </button>
+          <button
+            id="btn-warsaw-live"
+            class="weather-live-btn"
+            type="button"
+            title="Synchronizuj z aktualną pogodą nad kampusem ALK w Warszawie przez Gemini"
+          >
+            <span aria-hidden="true">📍</span>
+            <span>Warszawa</span>
+          </button>
+        </form>
+      </div>
+      <div id="weather-error" class="weather-error hidden" role="alert"></div>
+    </section>
 
     <!-- Główna strefa rozgrywki: Canvas 800x540 oraz Dymek Profesora -->
     <main class="viewport-container">
@@ -214,6 +263,13 @@
                 <div class="legend-desc">
                   <strong>Artyleria Dziekanatu</strong>
                   <span>Gdy jest zbyt trudno: natychmiast odrzuca profesora do narożnika mapy!</span>
+                </div>
+              </div>
+              <div class="legend-item">
+                <span class="legend-icon" aria-hidden="true">🌦️</span>
+                <div class="legend-desc">
+                  <strong>Dynamiczna Aura Gemini</strong>
+                  <span>Deszcz (śliskie Patio), Słońce (łagodny prof.), Śnieg (zaspy przy Bud. D), Noc (biblioteka pod gwiazdami) lub Chmury.</span>
                 </div>
               </div>
             </div>

@@ -238,6 +238,30 @@ const SoundSystem = {
         break;
       }
 
+      // 8. 'weather': subtelny akord zmiany aury kampusu (decyzja Gemini)
+      case 'weather': {
+        const notes = [440, 554.37, 659.25, 880];
+        notes.forEach((freq, idx) => {
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          const t = now + idx * 0.065;
+
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, t);
+
+          gain.gain.setValueAtTime(0.001, t);
+          gain.gain.linearRampToValueAtTime(0.14, t + 0.025);
+          gain.gain.exponentialRampToValueAtTime(0.001, t + 0.34);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(t);
+          osc.stop(t + 0.36);
+        });
+        break;
+      }
+
       default:
         console.warn(`[SoundSystem] Nieznany typ dźwięku: ${type}`);
     }

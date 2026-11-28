@@ -1175,3 +1175,397 @@ kbd {
   font-weight: 800;
   letter-spacing: 0.08em;
 }
+
+/* ==========================================================================
+   7. DYNAMICZNA AURA KAMPUSU (DECYZJA GEMINI) — INTERFEJS I MOTYWY POGODOWE
+   ========================================================================== */
+
+body.game-body {
+  transition: background-color 0.65s ease, background-image 0.65s ease;
+}
+
+.hud-container,
+.canvas-box,
+.weather-bar {
+  transition: border-color 0.55s ease, box-shadow 0.55s ease, background 0.55s ease;
+}
+
+/* Pasek Aury Gemini pod HUD */
+.weather-bar {
+  width: 100%;
+  max-width: 800px;
+  background: var(--glass-hud-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1.5px solid rgba(242, 169, 0, 0.45);
+  border-radius: var(--radius-md);
+  padding: 9px 14px;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  z-index: 28;
+}
+
+.weather-bar.is-loading {
+  border-color: var(--alk-gold-light);
+  box-shadow: 0 0 22px rgba(242, 169, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+
+.weather-bar-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.weather-info-zone {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.weather-badge-icon {
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: var(--radius-md);
+  background: rgba(0, 34, 68, 0.72);
+  border: 1.5px solid rgba(242, 169, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 21px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+  transition: transform 0.3s ease, border-color 0.4s ease, background 0.4s ease;
+}
+
+.weather-bar.is-loading .weather-badge-icon {
+  animation: weatherPulse 1.1s ease-in-out infinite;
+}
+
+@keyframes weatherPulse {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.08); opacity: 0.75; }
+}
+
+.weather-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+  flex: 1;
+}
+
+.weather-meta-top {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.weather-mode-tag {
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 2px 7px;
+  border-radius: var(--radius-sm);
+  background: rgba(242, 169, 0, 0.18);
+  border: 1px solid rgba(242, 169, 0, 0.45);
+  color: var(--alk-gold-light);
+}
+
+.weather-title-text {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #f8fafc;
+}
+
+.weather-effect-chip {
+  font-size: 10px;
+  font-weight: 700;
+  font-family: var(--font-mono);
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: var(--radius-sm);
+  padding: 1px 7px;
+}
+
+.weather-desc-text {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.35;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Panel sterowania decyzją Gemini */
+.weather-controls-zone {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.weather-input {
+  width: 195px;
+  height: 34px;
+  padding: 0 10px;
+  background: rgba(5, 11, 24, 0.78);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-sm);
+  color: #f8fafc;
+  font-family: var(--font-sans);
+  font-size: 11.5px;
+  font-weight: 500;
+  outline: none;
+  user-select: text;
+  -webkit-user-select: text;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.weather-input::placeholder {
+  color: #64748b;
+}
+
+.weather-input:focus {
+  border-color: var(--alk-gold-light);
+  box-shadow: 0 0 0 2px rgba(242, 169, 0, 0.22);
+}
+
+.weather-action-btn,
+.weather-live-btn {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: var(--radius-sm);
+  font-family: var(--font-sans);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: 0.03em;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  cursor: pointer;
+  transition: transform 0.16s ease, filter 0.16s ease, box-shadow 0.16s ease;
+  white-space: nowrap;
+}
+
+.weather-action-btn {
+  background: linear-gradient(135deg, var(--alk-gold) 0%, var(--alk-gold-light) 100%);
+  color: var(--alk-navy-dark);
+  border: 1px solid #ffffff;
+  box-shadow: 0 2px 10px rgba(242, 169, 0, 0.32);
+}
+
+.weather-action-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 4px 14px rgba(255, 199, 64, 0.5);
+}
+
+.weather-live-btn {
+  background: rgba(0, 52, 102, 0.72);
+  color: #e2e8f0;
+  border: 1px solid rgba(148, 163, 184, 0.35);
+}
+
+.weather-live-btn:hover:not(:disabled) {
+  background: rgba(0, 75, 135, 0.9);
+  border-color: var(--alk-gold-light);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.weather-action-btn:disabled,
+.weather-live-btn:disabled {
+  opacity: 0.55;
+  cursor: wait;
+  transform: none;
+}
+
+.weather-error {
+  font-size: 11px;
+  font-weight: 600;
+  color: #fecaca;
+  background: rgba(153, 27, 27, 0.35);
+  border: 1px solid rgba(248, 113, 113, 0.5);
+  border-radius: var(--radius-sm);
+  padding: 6px 10px;
+}
+
+.weather-error.hidden {
+  display: none;
+}
+
+/* --- MOTYW 1: DESZCZ (rain) — Deszczowa szaruga i śliskie Patio --- */
+body[data-weather="rain"] {
+  background-color: #06101f;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(56, 189, 248, 0.22) 0%, transparent 58%),
+    linear-gradient(180deg, #071426 0%, #030914 100%);
+}
+
+body[data-weather="rain"] .hud-container,
+body[data-weather="rain"] .canvas-box,
+body[data-weather="rain"] .weather-bar {
+  border-color: #38bdf8;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.7), 0 0 26px rgba(56, 189, 248, 0.28);
+}
+
+body[data-weather="rain"] .weather-mode-tag {
+  background: rgba(56, 189, 248, 0.18);
+  border-color: rgba(56, 189, 248, 0.55);
+  color: #7dd3fc;
+}
+
+body[data-weather="rain"] .weather-badge-icon {
+  background: rgba(12, 74, 110, 0.65);
+  border-color: #38bdf8;
+}
+
+body[data-weather="rain"] .speech-bubble {
+  background: #f0f9ff;
+  border-color: #0369a1;
+}
+
+/* --- MOTYW 2: SŁOŃCE (sunny) — Złociste promienie, łagodny egzaminator --- */
+body[data-weather="sunny"] {
+  background-color: #0c1c36;
+  background-image:
+    radial-gradient(circle at 25% 0%, rgba(251, 191, 36, 0.32) 0%, transparent 58%),
+    radial-gradient(circle at 80% 10%, rgba(245, 158, 11, 0.2) 0%, transparent 50%),
+    linear-gradient(180deg, #0d2240 0%, #071226 100%);
+}
+
+body[data-weather="sunny"] .hud-container,
+body[data-weather="sunny"] .canvas-box,
+body[data-weather="sunny"] .weather-bar {
+  border-color: #fbbf24;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.55), 0 0 32px rgba(251, 191, 36, 0.35);
+}
+
+body[data-weather="sunny"] .weather-mode-tag {
+  background: rgba(251, 191, 36, 0.24);
+  border-color: rgba(251, 191, 36, 0.7);
+  color: #fde68a;
+}
+
+body[data-weather="sunny"] .weather-badge-icon {
+  background: rgba(180, 83, 9, 0.45);
+  border-color: #fbbf24;
+}
+
+body[data-weather="sunny"] .speech-bubble {
+  background: #fffbeb;
+  border-color: #b45309;
+}
+
+/* --- MOTYW 3: ŚNIEG (snow) — Prószący śnieg i zimowe zaspy przy Budynku D --- */
+body[data-weather="snow"] {
+  background-color: #081529;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(186, 230, 253, 0.24) 0%, transparent 60%),
+    linear-gradient(180deg, #0b1e38 0%, #050d1c 100%);
+}
+
+body[data-weather="snow"] .hud-container,
+body[data-weather="snow"] .canvas-box,
+body[data-weather="snow"] .weather-bar {
+  border-color: #bae6fd;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.65), 0 0 28px rgba(186, 230, 253, 0.32);
+}
+
+body[data-weather="snow"] .weather-mode-tag {
+  background: rgba(224, 242, 254, 0.18);
+  border-color: rgba(186, 230, 253, 0.65);
+  color: #e0f2fe;
+}
+
+body[data-weather="snow"] .weather-badge-icon {
+  background: rgba(30, 58, 138, 0.55);
+  border-color: #bae6fd;
+}
+
+body[data-weather="snow"] .speech-bubble {
+  background: #f8fafc;
+  border-color: #0284c7;
+}
+
+/* --- MOTYW 4: NOC (night) — Nocne zakuwanie w bibliotece pod gwiazdami --- */
+body[data-weather="night"] {
+  background-color: #030614;
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(99, 102, 241, 0.22) 0%, transparent 55%),
+    linear-gradient(180deg, #040818 0%, #01030a 100%);
+}
+
+body[data-weather="night"] .hud-container,
+body[data-weather="night"] .canvas-box,
+body[data-weather="night"] .weather-bar {
+  border-color: #818cf8;
+  background: rgba(4, 8, 24, 0.92);
+  box-shadow: 0 10px 36px rgba(0, 0, 0, 0.85), 0 0 28px rgba(99, 102, 241, 0.34);
+}
+
+body[data-weather="night"] .weather-mode-tag {
+  background: rgba(129, 140, 248, 0.2);
+  border-color: rgba(129, 140, 248, 0.6);
+  color: #c7d2fe;
+}
+
+body[data-weather="night"] .weather-badge-icon {
+  background: rgba(30, 27, 75, 0.85);
+  border-color: #818cf8;
+}
+
+body[data-weather="night"] .speech-bubble {
+  background: #eef2ff;
+  border-color: #3730a3;
+}
+
+/* --- MOTYW 5: ZACHMURZENIE (cloudy) — Umiarkowana aura kampusu --- */
+body[data-weather="cloudy"] {
+  background-color: var(--alk-navy-dark);
+  background-image:
+    radial-gradient(circle at 50% 0%, rgba(148, 163, 184, 0.2) 0%, transparent 60%),
+    linear-gradient(180deg, #0c1528 0%, #050814 100%);
+}
+
+body[data-weather="cloudy"] .weather-mode-tag {
+  background: rgba(148, 163, 184, 0.18);
+  border-color: rgba(148, 163, 184, 0.45);
+  color: #cbd5e1;
+}
+
+/* Responsywność paska pogody na urządzeniach mobilnych */
+@media (max-width: 768px) {
+  .weather-bar-main {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .weather-info-zone {
+    flex: 1 1 auto;
+  }
+
+  .weather-desc-text {
+    white-space: normal;
+  }
+
+  .weather-controls-zone {
+    width: 100%;
+  }
+
+  .weather-input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+

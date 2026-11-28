@@ -1,12 +1,19 @@
 {
   "weather": "cloudy",
-  "title": "Umiarkowana aura kampusu ALK",
-  "description": "Oczekiwanie na pierwszą automatyczną aktualizację z GitHub Actions (codziennie o 12:00 czasu warszawskiego).",
-  "professorQuote": "„Umiarkowana aura nad Jagiellońską! Uruchom workflow w GitHub Actions, aby Gemini sprawdziło dzisiejszą pogodę.”",
-  "intensity": 0.85,
+  "title": "Szaro-bura atmosfera w ALK",
+  "description": "Niebo zasnute chmurami jak kartkówka z ekonometrii, na szczęście Patio pozostaje suche.",
+  "professorQuote": "„Pogoda jest równie nieprzewidywalna jak wyniki waszych ostatnich kolokwiów.”",
+  "intensity": 0.95,
   "model": "gemini-3.1-flash-lite",
-  "source": "awaiting-github-action",
-  "updatedAt": null,
-  "updatedAtWarsaw": null,
-  "liveWarsaw": null
+  "source": "github-actions-daily",
+  "updatedAt": "2026-11-28T13:39:22.651Z",
+  "updatedAtWarsaw": "28.11.2026, 14:39",
+  "liveWarsaw": {
+    "temperature": -2.3,
+    "weatherCode": 3,
+    "isDay": 1,
+    "cloudCover": 97,
+    "precipitation": 0,
+    "snowfall": 0
+  }
 }
